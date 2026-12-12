@@ -1,0 +1,337 @@
+
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#080808">
+<title>Prince Music Premium</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#080808;color:white;font-family:Arial,sans-serif;padding-bottom:175px}
+header{padding:18px;display:flex;justify-content:space-between;align-items:center}
+.logo{font-size:22px;font-weight:900;color:#1ed760}
+.logo span{color:white}
+button{cursor:pointer;border:0}
+.profile{background:#242424;color:white;border-radius:50%;width:38px;height:38px;font-weight:bold}
+.nav{display:flex;gap:9px;padding:0 15px 15px;overflow:auto}
+.nav button{background:#252525;color:white;border-radius:22px;padding:10px 17px;white-space:nowrap}
+.nav button.active{background:#1ed760;color:black}
+.page{display:none}.page.active{display:block}
+.hero{margin:5px 15px 20px;padding:23px;border-radius:16px;background:linear-gradient(130deg,#164c30,#071c11)}
+.hero small{color:#c9f8d8}
+.hero h1{font-size:30px;margin:10px 0}
+.hero p{color:#d2e9d9}
+.green{background:#1ed760;color:black;border-radius:25px;padding:12px 19px;font-weight:bold}
+h2{font-size:20px;margin:22px 15px 13px}
+.search{margin:10px 15px;display:flex;gap:8px}
+.search input{min-width:0;flex:1;background:#242424;color:white;border:0;border-radius:25px;padding:14px;outline:none}
+.search button{background:#1ed760;border-radius:25px;padding:0 17px}
+.categories{display:flex;gap:9px;overflow:auto;padding:0 15px}
+.categories button{background:#252525;color:white;padding:13px 16px;border-radius:10px;white-space:nowrap}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px;padding:0 15px}
+.card{background:#171717;padding:11px;border-radius:12px;min-width:0}
+.cover{width:100%;aspect-ratio:1;object-fit:cover;border-radius:9px;background:#222}
+.song{font-size:15px;font-weight:bold;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:10px}
+.artist{color:#aaa;font-size:13px;margin-top:5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.card-actions{display:flex;justify-content:space-between;align-items:center;margin-top:10px}
+.play{width:38px;height:38px;border-radius:50%;background:#1ed760;color:black;font-size:17px}
+.heart{font-size:22px;background:none;color:white}
+.row{display:flex;gap:12px;align-items:center;padding:10px 15px}
+.row img{width:55px;height:55px;object-fit:cover;border-radius:7px}
+.row .info{flex:1;min-width:0}
+.row b,.row small{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.row small{color:#aaa;margin-top:5px}
+.row button{background:#242424;color:white;border-radius:50%;width:36px;height:36px}
+.box{padding:15px}
+.box button{background:#252525;color:white;padding:12px;border-radius:20px;margin:4px}
+.empty{color:#999;text-align:center;padding:25px}
+.player{position:fixed;bottom:0;left:0;right:0;background:#151515;border-top:1px solid #333;padding:11px 14px 12px;z-index:10}
+.now{display:flex;align-items:center;gap:10px}
+.now img{width:48px;height:48px;border-radius:6px;object-fit:cover;background:#222}
+.nowinfo{flex:1;min-width:0}
+.nowinfo b,.nowinfo small{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.nowinfo small{color:#aaa;margin-top:4px;font-size:12px}
+.player button{background:none;color:white;font-size:21px;padding:5px}
+.player .mainplay{background:#1ed760;color:black;border-radius:50%;width:38px;height:38px}
+.controls{display:flex;justify-content:center;align-items:center;gap:16px;margin-top:5px}
+.progress{display:flex;align-items:center;gap:7px;color:#aaa;font-size:10px}
+input[type=range]{accent-color:#1ed760;min-width:0}
+.progress input{flex:1}
+.extras{display:flex;justify-content:space-between;align-items:center}
+.extras input{width:90px}
+#fileInput{display:none}
+@media(min-width:650px){.grid{grid-template-columns:repeat(4,minmax(0,1fr))}.hero{padding:35px}}
+</style>
+</head>
+<body>
+
+<header>
+ <div class="logo">♫ <span>PRINCE</span> MUSIC</div>
+ <button class="profile">P</button>
+</header>
+
+<div class="nav">
+ <button class="active" onclick="page('home',this)">Home</button>
+ <button onclick="page('search',this)">Search</button>
+ <button onclick="page('library',this)">Library</button>
+ <button onclick="page('liked',this)">❤️ Liked</button>
+ <button onclick="page('queue',this)">Queue</button>
+</div>
+
+<section id="home" class="page active">
+ <div class="hero">
+  <small>YOUR PREMIUM MUSIC WORLD</small>
+  <h1>Music for Every Mood 🎧</h1>
+  <p>Welcome to Prince Music Premium</p>
+  <button class="green" onclick="page('search',document.querySelectorAll('.nav button')[1])">Explore Music</button>
+ </div>
+ <h2>Browse Categories</h2>
+ <div class="categories">
+  <button onclick="findMusic('Hindi songs')">Hindi</button>
+  <button onclick="findMusic('Punjabi songs')">Punjabi</button>
+  <button onclick="findMusic('Bhojpuri songs')">Bhojpuri</button>
+  <button onclick="findMusic('Haryanvi songs')">Haryanvi</button>
+  <button onclick="findMusic('English songs')">English</button>
+  <button onclick="findMusic('Bhakti songs')">Bhakti</button>
+ </div>
+ <h2>Popular Music</h2>
+ <div id="homeSongs" class="grid"></div>
+ <h2>Recently Played</h2>
+ <div id="recent"></div>
+</section>
+
+<section id="search" class="page">
+ <h2>Search Your Music 🔎</h2>
+ <div class="search">
+  <input id="searchInput" placeholder="Song, Singer या Album लिखें">
+  <button onclick="findMusic()">Search</button>
+ </div>
+ <div class="categories">
+  <button onclick="findMusic('Bollywood hits')">Bollywood</button>
+  <button onclick="findMusic('Romantic Hindi songs')">Romantic</button>
+  <button onclick="findMusic('Sad Hindi songs')">Sad</button>
+  <button onclick="findMusic('Party songs')">Party</button>
+ </div>
+ <div id="searchSongs" class="grid"></div>
+</section>
+
+<section id="library" class="page">
+ <h2>Your Library 📚</h2>
+ <div class="box">
+  <button onclick="document.getElementById('fileInput').click()">＋ Add MP3</button>
+  <button onclick="newPlaylist()">＋ New Playlist</button>
+ </div>
+ <h2>My Playlists</h2>
+ <div id="playlists"></div>
+ <h2>My MP3 Songs</h2>
+ <div id="localSongs"></div>
+ <input id="fileInput" type="file" accept="audio/*" multiple onchange="addFiles(event)">
+</section>
+
+<section id="liked" class="page">
+ <h2>Liked Songs ❤️</h2>
+ <div id="likedSongs"></div>
+</section>
+
+<section id="queue" class="page">
+ <h2>Music Queue 🎶</h2>
+ <div id="queueSongs"></div>
+</section>
+
+<div class="player">
+ <div class="now">
+  <img id="nowCover" src="" alt="Album">
+  <div class="nowinfo">
+   <b id="nowTitle">Prince Music</b>
+   <small id="nowArtist">Choose a song to play</small>
+  </div>
+  <button onclick="toggleLikeCurrent()">♡</button>
+ </div>
+ <div class="progress">
+  <span id="elapsed">0:00</span>
+  <input id="seek" type="range" min="0" max="100" value="0" oninput="seekTo(this.value)">
+  <span id="duration">0:00</span>
+ </div>
+ <div class="controls">
+  <button onclick="toggleShuffle()" id="shuffleBtn">🔀</button>
+  <button onclick="previous()">⏮</button>
+  <button class="mainplay" id="playBtn" onclick="togglePlay()">▶</button>
+  <button onclick="next()">⏭</button>
+  <button onclick="toggleRepeat()" id="repeatBtn">🔁</button>
+ </div>
+ <div class="extras">
+  <small>PRINCE MUSIC</small>
+  <input type="range" min="0" max="1" step=".05" value=".8" oninput="audio.volume=this.value">
+ </div>
+</div>
+
+<audio id="audio"></audio>
+
+<script>
+const audio=document.getElementById("audio");
+let online=[],local=[],liked=JSON.parse(localStorage.getItem("pmLiked")||"[]");
+let lists=JSON.parse(localStorage.getItem("pmLists")||"[]");
+let recent=JSON.parse(localStorage.getItem("pmRecent")||"[]");
+let queue=[],current=-1,source="online",shuffle=false,repeat=false;
+
+const fallback="https://is1-ssl.mzstatic.com/image/thumb/Music116/v4/placeholder/600x600bb.jpg";
+
+function page(id,btn){
+ document.querySelectorAll(".page").forEach(x=>x.classList.remove("active"));
+ document.getElementById(id).classList.add("active");
+ document.querySelectorAll(".nav button").forEach(x=>x.classList.remove("active"));
+ if(btn)btn.classList.add("active");
+ if(id==="liked")renderLiked();
+ if(id==="library")renderLibrary();
+ if(id==="queue")renderQueue();
+ if(id==="home")renderRecent();
+}
+function safe(s){return String(s||"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function art(url){return url||"https://placehold.co/400x400/17452b/ffffff?text=Prince+Music"}
+function card(s,i,type){
+ return `<div class="card">
+ <img class="cover" src="${art(s.image)}" alt="Album cover" onerror="this.src='https://placehold.co/400x400/17452b/ffffff?text=Music'">
+ <div class="song">${safe(s.title)}</div>
+ <div class="artist">${safe(s.artist)}</div>
+ <div class="card-actions">
+ <button class="heart" onclick="likeSong('${safe(s.id)}','${type}')">${liked.some(x=>x.id===s.id)?"❤️":"♡"}</button>
+ <button class="play" onclick="playSong(${i},'${type}')">▶</button>
+ </div></div>`;
+}
+async function findMusic(term){
+ let q=term||document.getElementById("searchInput").value.trim();
+ if(!q)q="Hindi hit songs";
+ page("search",document.querySelectorAll(".nav button")[1]);
+ let box=document.getElementById("searchSongs");
+ box.innerHTML='<p class="empty">Searching music...</p>';
+ try{
+  let r=await fetch("https://itunes.apple.com/search?term="+encodeURIComponent(q)+"&entity=song&limit=35");
+  let d=await r.json();
+  online=d.results.filter(x=>x.previewUrl).map(x=>({
+   id:String(x.trackId),title:x.trackName,artist:x.artistName,
+   url:x.previewUrl,image:x.artworkUrl100?.replace("100x100bb","600x600bb")||""
+  }));
+  box.innerHTML=online.length?online.map((s,i)=>card(s,i,"online")).join(""):'<p class="empty">कोई गाना नहीं मिला। दूसरा नाम खोजें।</p>';
+  renderHome();
+ }catch(e){box.innerHTML='<p class="empty">Internet connection जाँचें।</p>'}
+}
+function renderHome(){
+ document.getElementById("homeSongs").innerHTML=online.slice(0,8).map((s,i)=>card(s,i,"online")).join("");
+}
+function playSong(i,type){
+ source=type;
+ let arr=type==="local"?local:type==="liked"?liked:type==="queue"?queue:online;
+ if(!arr[i])return;
+ if(type==="liked")source="liked";
+ if(type==="queue")source="queue";
+ if(type==="online")queue=[...online];
+ if(type==="local")queue=[...local];
+ if(type==="liked")queue=[...liked];
+ current=i;
+ start(queue[current]);
+}
+function start(s){
+ if(!s)return;
+ audio.src=s.url;
+ audio.play().then(()=>document.getElementById("playBtn").textContent="Ⅱ").catch(()=>{});
+ document.getElementById("nowTitle").textContent=s.title;
+ document.getElementById("nowArtist").textContent=s.artist;
+ document.getElementById("nowCover").src=art(s.image);
+ recent=[s,...recent.filter(x=>x.id!==s.id)].slice(0,12);
+ localStorage.setItem("pmRecent",JSON.stringify(recent));
+ renderRecent();
+ if("mediaSession" in navigator){
+  navigator.mediaSession.metadata=new MediaMetadata({title:s.title,artist:s.artist,artwork:[{src:art(s.image)}]});
+  navigator.mediaSession.setActionHandler("play",()=>audio.play());
+  navigator.mediaSession.setActionHandler("pause",()=>audio.pause());
+  navigator.mediaSession.setActionHandler("nexttrack",next);
+  navigator.mediaSession.setActionHandler("previoustrack",previous);
+ }
+}
+function togglePlay(){
+ if(!audio.src)return alert("पहले गाना चुनें");
+ if(audio.paused)audio.play();else audio.pause();
+}
+audio.onplay=()=>document.getElementById("playBtn").textContent="Ⅱ";
+audio.onpause=()=>document.getElementById("playBtn").textContent="▶";
+function next(){
+ if(!queue.length)return;
+ if(shuffle)current=Math.floor(Math.random()*queue.length);
+ else current=(current+1)%queue.length;
+ start(queue[current]);
+}
+function previous(){
+ if(!queue.length)return;
+ if(audio.currentTime>3){audio.currentTime=0;return}
+ current=(current-1+queue.length)%queue.length;
+ start(queue[current]);
+}
+function toggleShuffle(){
+ shuffle=!shuffle;
+ document.getElementById("shuffleBtn").style.color=shuffle?"#1ed760":"white";
+}
+function toggleRepeat(){
+ repeat=!repeat;
+ document.getElementById("repeatBtn").style.color=repeat?"#1ed760":"white";
+}
+audio.onended=()=>{if(repeat){audio.currentTime=0;audio.play()}else next()};
+function seekTo(v){if(audio.duration)audio.currentTime=audio.duration*v/100}
+audio.ontimeupdate=()=>{
+ let p=audio.duration?audio.currentTime/audio.duration*100:0;
+ document.getElementById("seek").value=p;
+ document.getElementById("elapsed").textContent=fmt(audio.currentTime);
+ document.getElementById("duration").textContent=fmt(audio.duration);
+};
+function fmt(v){if(!isFinite(v))return "0:00";return Math.floor(v/60)+":"+String(Math.floor(v%60)).padStart(2,"0")}
+
+function likeSong(id,type){
+ let arr=type==="local"?local:online;
+ let s=arr.find(x=>x.id===id)||liked.find(x=>x.id===id);
+ if(!s)return;
+ if(liked.some(x=>x.id===id))liked=liked.filter(x=>x.id!==id);
+ else liked.push(s);
+ localStorage.setItem("pmLiked",JSON.stringify(liked));
+ renderLiked();renderHome();
+}
+function toggleLikeCurrent(){
+ let s=queue[current];if(s)likeSong(s.id,source);
+}
+function renderLiked(){
+ document.getElementById("likedSongs").innerHTML=liked.length?liked.map((s,i)=>card(s,i,"liked")).join(""):'<p class="empty">अभी कोई गाना पसंद नहीं किया।</p>';
+}
+function renderRecent(){
+ document.getElementById("recent").innerHTML=recent.length?recent.slice(0,6).map(s=>`<div class="row"><img src="${art(s.image)}"><div class="info"><b>${safe(s.title)}</b><small>${safe(s.artist)}</small></div></div>`).join(""):'<p class="empty">आपके सुने हुए गाने यहाँ दिखेंगे।</p>';
+}
+function renderQueue(){
+ document.getElementById("queueSongs").innerHTML=queue.length?queue.map((s,i)=>`<div class="row"><img src="${art(s.image)}"><div class="info"><b>${safe(s.title)}</b><small>${safe(s.artist)}</small></div><button onclick="playSong(${i},'queue')">▶</button></div>`).join(""):'<p class="empty">Queue खाली है।</p>';
+}
+function addFiles(e){
+ [...e.target.files].forEach(f=>{
+  local.push({id:"local-"+Date.now()+"-"+Math.random(),title:f.name.replace(/\.[^.]+$/,""),artist:"My Phone",url:URL.createObjectURL(f),image:""});
+ });
+ renderLibrary();e.target.value="";
+}
+function newPlaylist(){
+ let n=prompt("Playlist का नाम लिखें");
+ if(!n)return;
+ lists.push({name:n,songs:[]});
+ saveLists();renderLibrary();
+}
+function saveLists(){localStorage.setItem("pmLists",JSON.stringify(lists))}
+function renderLibrary(){
+ document.getElementById("localSongs").innerHTML=local.length?local.map((s,i)=>`<div class="row"><img src="${art(s.image)}"><div class="info"><b>${safe(s.title)}</b><small>${safe(s.artist)}</small></div><button onclick="playSong(${i},'local')">▶</button></div>`).join(""):'<p class="empty">अपने फोन से MP3 जोड़ें।</p>';
+ document.getElementById("playlists").innerHTML=lists.length?lists.map((p,i)=>`<div class="row"><img src="https://placehold.co/100x100/17452b/ffffff?text=Playlist"><div class="info"><b>${safe(p.name)}</b><small>${p.songs.length} songs</small></div><button onclick="addToPlaylist(${i})">＋</button></div>`).join(""):'<p class="empty">अभी Playlist नहीं है।</p>';
+}
+function addToPlaylist(i){
+ let s=queue[current];
+ if(!s)return alert("पहले कोई गाना चलाएँ");
+ lists[i].songs.push(s);saveLists();renderLibrary();alert("Playlist में गाना जोड़ दिया!");
+}
+renderLibrary();
+renderLiked();
+findMusic("Hindi songs");
+</script>
+</body>
+  </html>
+                    
